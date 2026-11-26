@@ -1,6 +1,7 @@
 from typing import cast
 
-from wann_tools.config import AppConfig, KSpaceConfig, PathConfig, SurfaceConfig
+from wann_tools.config import AppConfig
+from wann_tools.config.sections import KSpaceConfig, PathConfig, SurfaceConfig
 from wann_tools.kspace.base import KSpaceProvider
 
 from .karea import KArea

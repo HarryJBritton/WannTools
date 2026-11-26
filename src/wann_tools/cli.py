@@ -3,7 +3,7 @@ import argparse
 import logging
 import sys
 
-from wann_tools.config import load_config
+from wann_tools.config import AppConfig
 from wann_tools.estimator import estimate
 from wann_tools.runner import run
 
@@ -46,7 +46,7 @@ def main():
     args = parser.parse_args()
 
     try:
-        config = load_config(args.config)
+        config = AppConfig(args.config)
         configure_logging(config)
 
         if args.command == "validate":

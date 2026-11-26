@@ -29,7 +29,7 @@ class KPath(KSpaceProvider):
       # Validate Path
       valid_path_flag = True
       for point in path:
-         if not point in self.space_group.keys():
+         if point not in self.space_group.keys():
             valid_path_flag = False
 
       if valid_path_flag == False:

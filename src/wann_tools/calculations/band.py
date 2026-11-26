@@ -14,7 +14,8 @@ from matplotlib.ticker import AutoMinorLocator, LinearLocator, MaxNLocator
 from scipy.interpolate import LinearNDInterpolator
 
 from wann_tools.calculations.base import ResourceEstimate
-from wann_tools.config import AppConfig, BandConfig, OutputConfig, SurfaceConfig
+from wann_tools.config import AppConfig
+from wann_tools.config.sections import BandConfig, OutputConfig, SurfaceConfig
 from wann_tools.context import CalculationContext
 from wann_tools.executors.base import Executor
 from wann_tools.kspace import KArea

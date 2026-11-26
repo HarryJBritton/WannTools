@@ -1,11 +1,13 @@
 import logging
 import time
+from typing import cast
 
 import matplotlib.pyplot as plt
 import numpy as np
 
 from wann_tools.calculations.base import ResourceEstimate
 from wann_tools.config import AppConfig
+from wann_tools.config.sections import OmegaConfig, SpectralConfig
 from wann_tools.context import CalculationContext
 
 from .base import Calculation
@@ -20,7 +22,11 @@ class SpectralCalculation(Calculation):
     def validate(self, config: AppConfig, context) -> None:
         ...
     
-    def estimate_resources(self, config: AppConfig, context: CalculationContext) -> ResourceEstimate:
+    def estimate_resources(
+        self,
+        config: AppConfig,
+        context: CalculationContext
+    ) -> ResourceEstimate:
 
         settings = config.calculation.spectral
 
@@ -33,7 +39,7 @@ class SpectralCalculation(Calculation):
         n_bands = context.hamiltonian_dimension
         chunk_size = config.execution.chunk_size
 
-        omega = settings.omega.to_array()
+        omega = self.get_omega(settings.omega)
         n_energies = len(omega)
 
         dtype = np.dtype(context.hamiltonian_dtype)
@@ -77,7 +83,7 @@ class SpectralCalculation(Calculation):
         )
 
     def run(self, config: AppConfig, context, executor):
-        settings = config.calculation.spectral
+        settings = cast(SpectralConfig, config.calculation.spectral)
 
         # Flatten the k-grid while preserving its original shape.
         k_grid = context.kpoints.k
@@ -100,7 +106,7 @@ class SpectralCalculation(Calculation):
                 n_chunks,
             )
 
-        omega = settings.omega.to_array()
+        omega = self.get_omega(settings.omega)
 
         def worker(chunk_id):
             start = chunk_id * chunk_size
@@ -127,7 +133,7 @@ class SpectralCalculation(Calculation):
                 else 1
             )
 
-            chunk_result = Spectral(
+            chunk_result = spectral(
                 hk=hk,
                 omega=omega + config.hamiltonian.fermi_energy,
                 sproj=settings.spin_projection,
@@ -155,7 +161,7 @@ class SpectralCalculation(Calculation):
 
         # MPIExecutor returns the complete list only on rank 0.
         if getattr(executor, "rank", 0) != 0:
-            return None
+            return 0
 
         if not chunk_results:
             raise RuntimeError("No spectral chunks were computed")
@@ -170,15 +176,27 @@ class SpectralCalculation(Calculation):
                 flat_result.shape[0],
                 nk,
             )
-            return flat_result
+            return 0
 
         result = flat_result.reshape(
             original_shape + (len(omega),)
         )
 
         self._write_outputs(config, context, result, omega)
-        return result
+        return 0
 
+    def get_omega(self, settings: OmegaConfig):
+
+        if settings.mode == "levels":
+            return np.asarray(settings.levels)
+        elif settings.mode =="range":
+            return np.linspace(
+                cast(float, settings.upper),
+                cast(float, settings.lower),
+                cast(int, settings.steps),
+            )
+        else: 
+            raise ValueError("Invalid mode for calculation.spectral.omega.mode")
 
     def _write_outputs(self, config, context, result, omega):
         output_dir = config.output.directory
@@ -233,14 +251,13 @@ class SpectralCalculation(Calculation):
     def _plot_path(config: AppConfig, kspace, result, omega):
         logging.getLogger("matplotlib").setLevel(logging.WARNING)
 
-        K, O = np.meshgrid(kspace.length, omega, indexing='ij')
+        k, o = np.meshgrid(kspace.length, omega, indexing='ij')
 
-        
+        settings = cast(SpectralConfig, config.calculation.spectral)
 
-        
         fig, ax = plt.subplots(figsize=(10,8))
 
-        if config.calculation.spectral.spin_projection == '0':
+        if settings.spin_projection == '0':
             cmap= 'bone'
             vmin= 0
             vmax= result.max()
@@ -250,8 +267,8 @@ class SpectralCalculation(Calculation):
             vmax= 0.5
 
         mesh = ax.pcolormesh(
-            K,
-            O,
+            k,
+            o,
             result[:, :],
             cmap=cmap,
             vmin=vmin,
@@ -271,7 +288,7 @@ class SpectralCalculation(Calculation):
 
 
 
-def Spectral(hk, omega, sproj=None, eta=0.05, lproj=None, nl=1):
+def spectral(hk, omega, sproj=None, eta=0.05, lproj=None, nl=1):
 
     pauli = {
             '0': np.array([[1,0],[0,1]], dtype=np.complex64),
@@ -294,7 +311,9 @@ def Spectral(hk, omega, sproj=None, eta=0.05, lproj=None, nl=1):
     if sproj is None:
         ps = np.eye(2)
     elif sproj not in pauli:
-        raise Exception(f'spin projection {sproj} is not a Pauli matrix.\nMust be in {pauli.keys()}')
+        raise Exception(
+            f'spin projection {sproj} is not a Pauli matrix.\nMust be in {pauli.keys()}'
+        )
     else:
         ps = pauli[sproj]
 
@@ -305,7 +324,9 @@ def Spectral(hk, omega, sproj=None, eta=0.05, lproj=None, nl=1):
     if lproj is None:
         pl = np.eye(nl)
     elif lproj not in range(nl):
-        raise Exception('layer projection onto layer {lproj} is not valid for {nl} layer system')
+        raise Exception(
+            'layer projection onto layer {lproj} is not valid for {nl} layer system'
+        )
     else:
         pl = np.zeros((nl, nl))
         pl[lproj, lproj] = 1
@@ -313,16 +334,23 @@ def Spectral(hk, omega, sproj=None, eta=0.05, lproj=None, nl=1):
 
     total_proj = np.kron(pl, np.kron(po, ps))
 
-    E, V = np.linalg.eigh(flat_hk)
+    e, v = np.linalg.eigh(flat_hk)
 
-    flat_A = np.zeros((nkp, len(omega)))
+    flat_a = np.zeros((nkp, len(omega)))
     for ik in range(nkp):
 
-        G = 1/(1j*eta + omega[None,:] - E[ik, :,None])
+        g = 1/(1j*eta + omega[None,:] - e[ik, :,None])
 
-        flat_A[ik,:] = -1 / np.pi * np.imag(np.einsum('iw, ai, ab, bi -> w',G, V[ik].conj(), total_proj, V[ik],  optimize=True))
+        flat_a[ik,:] = -1 / np.pi * np.imag(np.einsum(
+            'iw, ai, ab, bi -> w',
+            g,
+            v[ik].conj(),
+            total_proj,
+            v[ik],
+            optimize=True
+        ))
         
-    return flat_A.reshape(k_shape+(len(omega),))
+    return flat_a.reshape(k_shape+(len(omega),))
 
 
 

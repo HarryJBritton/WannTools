@@ -12,7 +12,7 @@ from .load_nnkp import load_nnkp
 def build_kspace(config: AppConfig) -> KSpaceProvider:
     """Construct the selected k-space geometry."""
 
-    bvec = load_nnkp(str(config.hamiltonian.nnkp_file))
+    bvec = load_nnkp(config.hamiltonian.seedname, config.hamiltonian.directory)
 
     kspace_settings = cast(KSpaceConfig, config.kspace)
 

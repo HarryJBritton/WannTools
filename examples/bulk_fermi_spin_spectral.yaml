@@ -1,8 +1,8 @@
 hamiltonian:
-  hr_file: data/in/wannier90_hr.dat
-  nnkp_file: data/in/PdBi2.nnkp
-  # dtype: 64
-
+  seedname: MoS2-3R-H2
+  directory: data/in/
+  dtype: 64
+  
 kspace:
   type: surface
 

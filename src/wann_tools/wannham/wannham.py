@@ -1,32 +1,47 @@
-import os
+import logging
+from pathlib import Path
+from venv import logger
 
 import numpy as np
+
+logger = logging.getLogger(__name__)
 
 
 class WannHam:
 
-    # def __init__(self):
-    #     self.file = None
-    #     self.seedname = None
-    #     self.nb = None
-    #     self.nr = None
-    #     self.ndeg = None
+    def __init__(
+        self,
+        seedname: str,
+        directory: Path,
+        dtype,
+        fermi_energy: float | None = None,
+        ):
 
-    def __init__(self, hr_file, nnkp_file, dtype):
-        self.hr_file = hr_file
-        self.nnkp_file = nnkp_file
+        self.seedname: str = seedname
+
+        if directory.exists() and directory.is_dir():
+            self.directory: Path = directory
+        else:
+            raise ValueError(
+                "directory path provided is not valid"
+            )
 
         self.dtype=dtype
+
         self.load_hr()
         self.load_nnkp()
+        if fermi_energy is None:
+            self.load_outcar()
+        else:
+            self.fermi_energy = fermi_energy
 
     def load_hr(self):
 
-        abs_path = os.getcwd() + '/' + self.hr_file
-        if not os.path.exists(abs_path):
+        abs_path: Path = self.directory /  f"{self.seedname}_hr.dat"
+        if not abs_path.exists():
             raise Exception(f'hr file at {abs_path} does not exist')
-        # else:
-        #     print(f'Reading hr from {self.file}')
+        else:
+            logger.debug(f"Starting to load hr file: {abs_path}")
 
         with open(abs_path) as f:
             f.readline() # read meta data
@@ -44,8 +59,8 @@ class WannHam:
             self.hr = np.zeros((self.nr, self.nb, self.nb), dtype=self.dtype)
 
             for ir in range(self.nr):
-                for ia in range(self.nb):
-                    for ib in range(self.nb):
+                for _ia in range(self.nb):
+                    for _ib in range(self.nb):
                         row_data = f.readline().split()
                         self.rvec[ir, :] = row_data[:3]
                         self.hr[ir, int(row_data[3]) - 1,int(row_data[4]) - 1] = (
@@ -53,9 +68,11 @@ class WannHam:
                         )
 
     def load_nnkp(self):
-        abs_path = os.getcwd() + '/' + self.nnkp_file
-        if not os.path.exists(abs_path):
+        abs_path: Path = self.directory /  f"{self.seedname}.nnkp"
+        if not abs_path.exists():
             raise Exception(f'nnkp file at {abs_path} does not exist')
+        else:
+            logger.debug(f"Starting to load nnkp file: {abs_path}")
 
         lvec = np.zeros((3,3), dtype=float)
         
@@ -75,6 +92,24 @@ class WannHam:
                     break
 
         self.lvec = lvec
+
+    def load_outcar(self):
+        abs_path: Path = self.directory /  f"{self.seedname}.outcar"
+        if not abs_path.exists():
+            raise Exception(f'outcar file at {abs_path} does not exist')
+        else:
+            logger.debug(f"Starting to load outcar file: {abs_path}")
+        
+        with abs_path.open("r", encoding="utf-8", errors="replace") as f:
+
+            for _, line in enumerate(f, start=1):
+
+                if "Fermi energy:" in line:
+                    self.fermi_energy = float(line.strip().split(":")[-1])
+                
+                    line = f.readline()
+                
+
                         
 
     def ft(self, k):

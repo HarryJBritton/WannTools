@@ -39,7 +39,12 @@ class ExecutionPlan:
 
 
 class ResourcePlanner:
-    def plan(self, estimate: ResourceEstimate, execution: ExecutionConfig) -> ExecutionPlan:
+    def plan(
+        self,
+        estimate: ResourceEstimate,
+        execution: ExecutionConfig
+        ) -> ExecutionPlan:
+        
         if execution.chunk_size < 1:
             raise ValueError("execution.chunk_size must be positive.")
 

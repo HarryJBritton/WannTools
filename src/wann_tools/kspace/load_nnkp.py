@@ -1,11 +1,11 @@
-import os
+from pathlib import Path
 
 import numpy as np
 
 
-def load_nnkp(file):
-    abs_path = os.getcwd() + '/' + file
-    if not os.path.exists(abs_path):
+def load_nnkp(seedname: str, directory: Path):
+    abs_path = directory / f"{seedname}.nnkp"
+    if not abs_path.exists():
         raise Exception(f'nnkp file at {abs_path} does not exist')
 
     bvec = np.zeros((3,3), dtype=float)
@@ -25,5 +25,4 @@ def load_nnkp(file):
                 bvec[2,:] = f.readline().split()
                 break
                 
-
     return bvec

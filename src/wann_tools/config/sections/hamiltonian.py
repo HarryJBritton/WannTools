@@ -19,19 +19,19 @@ class FiniteHamiltonianConfig:
 
 @dataclass
 class HamiltonianConfig:
-    hr_file: Path
-    nnkp_file: Path
+    seedname: str
+    directory: Path
     dtype: int = 64
     finite: FiniteHamiltonianConfig = field(
         default_factory=FiniteHamiltonianConfig
     )
-    fermi_energy: float = 0
+    fermi_energy: float | None = None
 
     def validate(self) -> None:
-        if not str(self.hr_file):
-            raise ValueError("hamiltonian.hr_file is required")
-        if not str(self.nnkp_file):
-            raise ValueError("hamiltonian.nnkp_file is required")
+        if not str(self.seedname):
+            raise ValueError("hamiltonian.seedname is required")
+        if not str(self.directory):
+            raise ValueError("hamiltonian.directory is required")
         if self.dtype not in (64,128):
             raise ValueError(
                 f"Invalid complex datatype: {self.dtype}. It must be either 64 or 128."

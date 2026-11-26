@@ -1,10 +1,8 @@
 hamiltonian:
-  hr_file: data/in/MoS2-3R-H2_hr.dat
-  nnkp_file: data/in/MoS2-3R-H2.nnkp
+  seedname: MoS2-3R-H2
+  directory: data/in/
   dtype: 64
-  fermi_energy: 6.054562 #6.011686  #4.1834800790
 
-  # TODO add femi energy reading and seedname structure
 
 kspace:
   type: surface

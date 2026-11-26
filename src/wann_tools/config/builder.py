@@ -33,11 +33,11 @@ def build_sections(raw: dict[str, Any]) -> dict:
         o_raw = raw.get("output", {})
 
         hamiltonian = HamiltonianConfig(
-            hr_file=Path(h_raw["hr_file"]),
-            nnkp_file=Path(h_raw["nnkp_file"]),
+            seedname=h_raw["seedname"],
+            directory=Path(h_raw["directory"]),
             dtype=h_raw["dtype"],
             finite=FiniteHamiltonianConfig(**finite_raw),
-            fermi_energy=h_raw["fermi_energy"],
+            fermi_energy=h_raw.get("fermi_energy", None),
         )
 
         path = (

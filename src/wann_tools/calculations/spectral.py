@@ -135,7 +135,7 @@ class SpectralCalculation(Calculation):
 
             chunk_result = spectral(
                 hk=hk,
-                omega=omega + config.hamiltonian.fermi_energy,
+                omega=omega + context.hamiltonian.fermi_energy,
                 sproj=settings.spin_projection,
                 lproj=settings.layer_projection,
                 nl=nl,

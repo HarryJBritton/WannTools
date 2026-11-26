@@ -98,7 +98,7 @@ class BandCalculation(Calculation):
 
             chunk_result, chunk_s_projection, chunk_l_projection = band(
                 hk=hk,
-                ef=config.hamiltonian.fermi_energy,
+                ef=context.hamiltonian.fermi_energy,
             )
 
             if (

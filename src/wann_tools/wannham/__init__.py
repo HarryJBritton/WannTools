@@ -14,9 +14,10 @@ def build_hamiltonian(config: AppConfig):
 
 
     ham = WannHam(
-        str(config.hamiltonian.hr_file),
-        str(config.hamiltonian.nnkp_file),
+        seedname=config.hamiltonian.seedname,
+        directory=config.hamiltonian.directory,
         dtype=data_types[str(config.hamiltonian.dtype)],
+        fermi_energy=config.hamiltonian.fermi_energy,
     )
 
     finite = config.hamiltonian.finite

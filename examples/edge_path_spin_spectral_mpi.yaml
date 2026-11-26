@@ -1,6 +1,6 @@
 hamiltonian:
-  hr_file: data/in/wannier90_hr.dat
-  nnkp_file: data/in/PdBi2.nnkp
+  seedname: MoS2-3R-H2
+  directory: data/in/
   dtype: 64
   finite:
     enabled: true

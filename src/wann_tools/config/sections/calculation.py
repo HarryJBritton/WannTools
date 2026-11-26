@@ -143,7 +143,7 @@ class BandPlotConfig:
 class BandConfig:
     energy_max: float = 1
     energy_min: float = -1
-    spin_projection: str | None = None
+    spin_projection: str = '0'
     mu: float = 0
 
     plot: BandPlotConfig = field(default_factory=BandPlotConfig)
@@ -154,9 +154,9 @@ class BandConfig:
             raise ValueError('band.energy_max must be larger than band.energy_min')
 
       
-        if self.spin_projection not in (None, "0", "x", "y", "z", "all"):
+        if self.spin_projection not in ("0", "x", "y", "z", "all"):
             raise ValueError(
-                "spin_projection must be one of: null, '0', 'x', 'y', 'z', 'all'"
+                "spin_projection must be one of: '0', 'x', 'y', 'z', 'all'"
             )
 
         self.plot.validate()

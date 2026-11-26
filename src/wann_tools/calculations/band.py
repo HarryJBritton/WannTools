@@ -16,6 +16,7 @@ from scipy.interpolate import LinearNDInterpolator
 from wann_tools.calculations.base import ResourceEstimate
 from wann_tools.config import AppConfig
 from wann_tools.config.sections import BandConfig, OutputConfig, SurfaceConfig
+from wann_tools.config.sections.calculation import BandPlotConfig
 from wann_tools.context import CalculationContext
 from wann_tools.executors.base import Executor
 from wann_tools.kspace import KArea
@@ -240,7 +241,7 @@ class BandCalculation(Calculation):
             hexagon = patches.RegularPolygon(
                 (0, 0),
                 6,
-                radius=1.219514942,
+                radius=np.linalg.norm(kspace.bvec[:,0]) * 2.0/3.0,
                 orientation=np.pi / 6,
                 transform=ax.transData,
                 fill=False,
@@ -465,9 +466,9 @@ class BandCalculation(Calculation):
         logging.getLogger("matplotlib").setLevel(logging.WARNING)
 
         # get settings from config
-        settings = cast(BandConfig, config.calculation.band)
-        plot_settings = settings.plot
-        output_settings = config.output
+        settings: BandConfig = cast(BandConfig, config.calculation.band)
+        plot_settings: BandPlotConfig = settings.plot
+        output_settings: OutputConfig = config.output
         proj_dir = settings.spin_projection
 
         # Pre config
@@ -482,7 +483,7 @@ class BandCalculation(Calculation):
             colour = None
             norm = None
             cmap = None
-        elif proj_dir is None:
+        elif proj_dir == '0':
             colour = CSS4_COLORS[
                 plot_settings.colour
             ]
@@ -501,8 +502,20 @@ class BandCalculation(Calculation):
         energy = result[..., 0]
         lc = None
 
+        # TODO Figure out where to put this (result summary)
+        
+        valance_max = np.max(np.where(
+            energy >= 0,
+            -1e5 * np.ones_like(energy),
+            energy
+        ))
+
+        logger.debug(f"Maximum valance energy: {valance_max} eV")
+
+
+
         for ri in range(energy.shape[-1]):
-            if proj_dir is None:
+            if proj_dir == '0':
                 ax.plot(
                     k,
                     energy[...,ri],
@@ -510,7 +523,7 @@ class BandCalculation(Calculation):
                     lw= band_lw,
                 )
             else:
-
+                
                 if proj_dir == 'x':
                     proj = result[...,ri, 1]
                 elif proj_dir == 'y':
@@ -540,9 +553,8 @@ class BandCalculation(Calculation):
 
                 ax.add_collection(lc)
 
-
         # Colour bar
-        if proj_dir is not None and lc is not None:
+        if proj_dir != '0' and lc is not None:
 
             pos = ax.get_position() 
 
@@ -620,12 +632,38 @@ class BandCalculation(Calculation):
 
         config.output.directory.mkdir(parents=True, exist_ok=True)
         fig.savefig(
-            config.output.directory / ("path_bands." + output_settings.format),
+            config.output.directory / f"path_bands.{output_settings.format}",
             bbox_inches="tight",
             dpi=100,
         )
         plt.close(fig)
 
+
+
+
+def export_colourbar(
+    output_settings: OutputConfig,
+    cmap: Colormap,
+    norm: Norm
+):
+
+    fig, ax = plt.subplots(figsize=(1.5,4))
+
+    cbar = fig.colorbar(
+        ScalarMappable(norm=norm, cmap=cmap),
+        cax=ax,
+    )
+
+    cbar.ax.set_yscale('linear')
+    fig.savefig(output_settings.directory / ( 'colourbar.'+ output_settings.format),
+                bbox_inches="tight",
+                dpi=100,)
+    plt.close(fig)
+
+
+
+        
+    
 def band(hk, ef: float = 0):
 
     nb = hk.shape[-1]
@@ -679,28 +717,3 @@ def band(hk, ef: float = 0):
 
 
     return  vals - ef, s_proj, l_proj
-
-
-def export_colourbar(
-    output_settings: OutputConfig,
-    cmap: Colormap,
-    norm: Norm
-):
-
-    fig, ax = plt.subplots(figsize=(1.5,4))
-
-    cbar = fig.colorbar(
-        ScalarMappable(norm=norm, cmap=cmap),
-        cax=ax,
-    )
-
-    cbar.ax.set_yscale('linear')
-    fig.savefig(output_settings.directory / ( 'colourbar.'+ output_settings.format),
-                bbox_inches="tight",
-                dpi=100,)
-    plt.close(fig)
-
-
-
-        
-    

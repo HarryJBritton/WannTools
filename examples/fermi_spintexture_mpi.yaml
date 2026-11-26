@@ -7,12 +7,13 @@ hamiltonian:
 kspace:
   type: surface
   surface:
-    n1: 81
-    n2: 81
+    n1: 121
+    n2: 121
     level: 0.0
     fixed_axis: 2
     centre: G
-    width:  3.2
+
+
 
 calculation:
   type: band
@@ -21,7 +22,7 @@ calculation:
     energy_min: 0.85
     energy_max: 0.9
     spin_projection: all
-    mu: -1
+    mu: -0.497519362775331
     plot:
       enabled: true
       colour_by: s
@@ -33,7 +34,7 @@ calculation:
       plot_ax: true
       sym_points: 'all'
       arrow_spacing: 3
-      arrow_scale: 10
+      arrow_scale: 1
       project_dir: perpendicular
 
 

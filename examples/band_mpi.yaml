@@ -14,23 +14,15 @@ calculation:
   type: band
 
   band:
-    energy_min: 0.85
-    energy_max: 0.9
-    spin_projection: all
-    mu: -1
+    energy_min: -5
+    energy_max: 5
+    spin_projection: '0'
+    print_vbm: true
     plot:
       enabled: true
-      colour_by: s
-      colour: viridis
-      scale: linear
-      clim: [0,1]
-      show_bz: true
-      export_cb: true
+      colour: red
       plot_ax: true
-      sym_points: 'all'
-      arrow_spacing: 3
-      arrow_scale: 10
-      project_dir: perpendicular
+
 
 
 

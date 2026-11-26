@@ -18,12 +18,12 @@ class KArea(KSpaceProvider):
       level: float,
       fixed_axis: int,
       centre: str | None,
-      width: float,
+      width: float | None,
    ):
 
       # inherited properties
       self._bvec = bvec
-      if group in Space_Groups.keys(): # Validate Space group
+      if group in Space_Groups: # Validate Space group
          self._group = Space_Groups[group]
       else:
          raise ValueError(f"Space group {group} not in the database")
@@ -32,7 +32,11 @@ class KArea(KSpaceProvider):
       self.nk1 = n1
       self.nk2 = n2
       self.nkps = self.nk1 * self.nk2
-      self.width = width
+
+      if width is None: # TODO this only works for 160
+         self.width = 2 * np.linalg.norm(self._bvec[:,0]) * 4.0/3.0
+      else:
+         self.width = width
 
       t1 = np.linspace(-0.5, 0.5, self.nk1)
       t2 = np.linspace(-0.5, 0.5, self.nk2)
@@ -52,7 +56,7 @@ class KArea(KSpaceProvider):
 
       if centre is None:
          k = np.einsum('ji, xyj -> xyi', bvec, T, optimize=True)
-      elif centre in self.space_group.keys():
+      elif centre in self.space_group:
          k = np.einsum('ji, j -> i', bvec,  Space_Groups['160'][centre], optimize=True) + T * self.width
       else:
          raise ValueError

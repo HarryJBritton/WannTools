@@ -28,7 +28,7 @@ class SurfaceConfig:
     level: float = 0
     fixed_axis: int = 2
     centre: str | None = None
-    width: float = 1.0
+    width: float | None = None
 
     def validate(self) -> None:
         if self.n1 < 1:
@@ -37,7 +37,7 @@ class SurfaceConfig:
             raise ValueError("surface.n2 must be positive")
         if self.fixed_axis not in (0,1,2):
             raise ValueError("surface.fixed_axis must be in (0, 1, 2)")
-        if self.width < 0: 
+        if self.width is not None and self.width < 0: 
             raise ValueError("surface.width must be positive")
 
 

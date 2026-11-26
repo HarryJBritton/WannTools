@@ -43,7 +43,9 @@ class HamiltonianConfig:
         if not str(self.nnkp_file):
             raise ValueError("hamiltonian.nnkp_file is required")
         if self.dtype not in (64,128):
-            raise ValueError(f"Invalid complex datatype: {self.dtype}. It must be either 64 or 128.")
+            raise ValueError(
+                f"Invalid complex datatype: {self.dtype}. It must be either 64 or 128."
+            )
         self.finite.validate()
 
 # ====================
@@ -229,11 +231,11 @@ class BandPlotConfig:
     clim: tuple[float, float] | None = None
 
     # General
-    export_CB: bool = False
+    export_cb: bool = False
     plot_ax: bool = True
 
     # Surface
-    show_BZ: bool = False
+    show_bz: bool = False
     arrow_spacing: int = 6
     arrow_scale: float = 2
     show_title: bool = False
@@ -252,11 +254,11 @@ class BandPlotConfig:
 
         if self.colour is not None:
             from matplotlib import colormaps as cmaps
-            from matplotlib.colors import CSS4_COLORS as c
-            if self.colour not in c and self.colour not in cmaps:
+            from matplotlib.colors import CSS4_COLORS as C
+            if self.colour not in C and self.colour not in cmaps:
                 raise ValueError(
                     f'band.plot.colour: {self.colour!r} is not a valid colour'
-                    f'band.plot.colour must be None or in\n{c.keys()}')
+                    f'band.plot.colour must be None or in\n{C.keys()}')
 
         # TODO figure out how to validate the literal types
 
@@ -266,11 +268,14 @@ class BandPlotConfig:
         if self.arrow_spacing < 1:
             raise ValueError("band.plot.arrow_spacing must be greater that 0")
 
-        if type(self.sym_points) == str and self.sym_points != 'all':
+        if type(self.sym_points) is str and self.sym_points != 'all':
             raise ValueError('band.plot.sym_points must be list[str] or \'all\'') 
 
         if self.project_dir not in ['none', 'perpendicular', 'tangent']:
-            raise ValueError("band.plot.projection_dir must be either 'none', 'perpendicular', or, 'tangent'")
+            raise ValueError(
+                "band.plot.projection_dir must be either"
+                " 'none', 'perpendicular', or, 'tangent'"
+            )
 
 
 

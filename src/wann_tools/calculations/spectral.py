@@ -129,7 +129,7 @@ class SpectralCalculation(Calculation):
 
             chunk_result = Spectral(
                 hk=hk,
-                omega=omega,
+                omega=omega + config.hamiltonian.fermi_energy,
                 sproj=settings.spin_projection,
                 lproj=settings.layer_projection,
                 nl=nl,
@@ -230,7 +230,7 @@ class SpectralCalculation(Calculation):
 
 
     @staticmethod
-    def _plot_path(config, kspace, result, omega):
+    def _plot_path(config: AppConfig, kspace, result, omega):
         logging.getLogger("matplotlib").setLevel(logging.WARNING)
 
         K, O = np.meshgrid(kspace.length, omega, indexing='ij')
@@ -251,7 +251,7 @@ class SpectralCalculation(Calculation):
 
         mesh = ax.pcolormesh(
             K,
-            O - 8.11,
+            O,
             result[:, :],
             cmap=cmap,
             vmin=vmin,

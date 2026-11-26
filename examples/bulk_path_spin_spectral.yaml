@@ -1,13 +1,14 @@
 hamiltonian:
-  hr_file: data/in/wannier90_hr.dat
-  nnkp_file: data/in/PdBi2.nnkp
-  # dtype: 64
+  hr_file: data/in/MoS2-3R-H2_hr.dat
+  nnkp_file: data/in/MoS2-3R-H2.nnkp
+  dtype: 64
+  fermi_energy: 6.054562
 
 kspace:
   type: path
   path:
     nps: 100
-    path: [G, M, X, G]
+    path: [G, K, M, G]
 
 calculation:
   type: spectral
@@ -15,14 +16,14 @@ calculation:
   spectral:
     omega:
       mode: range
-      lower: 7.08
-      upper: 9.08
-      steps: 200
+      lower: -3
+      upper: 3
+      steps: 1000
     eta: 0.01
-    spin_projection: y
+    spin_projection: z
 
 execution:
-  backend: serial
+  backend: mpi
   ranks: 1
   chunk_size: 100
 

@@ -234,7 +234,7 @@ class BandCalculation(Calculation):
         level = settings.mu
         grid_points = np.column_stack((x0.ravel(), y0.ravel()))
 
-        show_bz = plot_settings.show_BZ
+        show_bz = plot_settings.show_bz
         if show_bz:
             hexagon = patches.RegularPolygon(
                 (0, 0),
@@ -452,7 +452,7 @@ class BandCalculation(Calculation):
         )
         plt.close(fig)
 
-        if plot_settings.export_CB:
+        if plot_settings.export_cb:
             export_colourbar(
                 output_settings=output_settings,
                 cmap=cmap,

@@ -1,8 +1,10 @@
 hamiltonian:
-  hr_file: data/in/3R-TaSe2_hr.dat
-  nnkp_file: data/in/3R-TaSe2.nnkp
+  hr_file: data/in/MoS2-3R-H2_hr.dat
+  nnkp_file: data/in/MoS2-3R-H2.nnkp
   dtype: 64
-  fermi_energy: 4.1834800790
+  fermi_energy: 6.054562 #6.011686  #4.1834800790
+
+  # TODO add femi energy reading and seedname structure
 
 kspace:
   type: surface
@@ -11,8 +13,8 @@ kspace:
     n2: 81
     level: 0.0
     fixed_axis: 2
-    centre: K'
-    width:  1
+    centre: G
+    width:  3.2
 
 calculation:
   type: band
@@ -21,19 +23,20 @@ calculation:
     energy_min: 0.85
     energy_max: 0.9
     spin_projection: all
-    mu: 0.0
+    mu: -1
     plot:
       enabled: true
       colour_by: s
-      colour: hot
+      colour: viridis
       scale: linear
-      clim: [0,.3]
-      show_BZ: false
-      export_CB: true
-      plot_ax: false
+      clim: [0,1]
+      show_bz: true
+      export_cb: true
+      plot_ax: true
       sym_points: 'all'
       arrow_spacing: 3
-      arrow_scale: 2
+      arrow_scale: 10
+      project_dir: perpendicular
 
 
 
@@ -44,7 +47,7 @@ execution:
 
 
 output:
-  directory: data/out/spintextures/Fermi
+  directory: data/out/spintextures/Fermi/H2
   save_data: true
   plot: true
   format: pdf

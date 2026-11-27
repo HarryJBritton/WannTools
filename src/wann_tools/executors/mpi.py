@@ -37,7 +37,7 @@ class MPIExecutor(Executor):
                 error for error in errors if error is not None
             ]
             raise RuntimeError(f'MPI chunk execution failed: {details}')
-        
+
         gathered = self.comm.gather(local_results, root=0)
 
         if self.rank != 0:

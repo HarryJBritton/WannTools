@@ -10,7 +10,7 @@ def load_nnkp(seedname: str, directory: Path):
 
     bvec = np.zeros((3,3), dtype=float)
 
-    with open(abs_path) as f:
+    with abs_path.open() as f:
 
         while True: # Problematic
 
@@ -24,5 +24,5 @@ def load_nnkp(seedname: str, directory: Path):
                 bvec[1,:] = f.readline().split()
                 bvec[2,:] = f.readline().split()
                 break
-                
+
     return bvec

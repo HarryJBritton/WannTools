@@ -10,8 +10,8 @@ class Executor(ABC):
         worker: Callable[[int], object],
         n_chunks: int,
     ) -> list:
-        '''Run worker(chunk_id) for each chunk. 
-        
+        '''Run worker(chunk_id) for each chunk.
+
         Returns results in chunk order. In distributed execustion,
         only the root rank returns the complete result list.
         '''

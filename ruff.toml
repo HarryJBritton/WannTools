@@ -11,6 +11,22 @@ select = [
     "UP",
     "SIM",
     "N",
+    "G",
+    "LOG",
+    "PTH",
+    "NPY",
+    "COM",
+    "DTZ",
+    "T10",
+    "ICN",
+    "PIE",
+    "PYI",
+    "RSE",
+    "RET",
+    "SLF",
+    "TID",
+    "W",
+    "RUF"
 ]
 ignore = []
 fixable = ["ALL"]

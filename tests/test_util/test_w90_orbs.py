@@ -5,34 +5,34 @@ import pytest
 from wann_tools.util.w90_orbs import wannier90_angular_momentum
 
 
-@pytest.mark.parametrize("l", [0, 1, 2, 3])
-def test_wannier90_angular_momentum(l):
+@pytest.mark.parametrize("l_total", [0, 1, 2, 3])
+def test_wannier90_angular_momentum(l_total):
 
-    Lx, Ly, Lz = wannier90_angular_momentum(l)
+    lx, ly, lz = wannier90_angular_momentum(l_total)
 
-    n = 2 * l + 1
+    n = 2 * l_total + 1
 
     # Check matrix dimensions
-    assert Lx.shape == (n, n)
-    assert Ly.shape == (n, n)
-    assert Lz.shape == (n, n)
+    assert lx.shape == (n, n)
+    assert ly.shape == (n, n)
+    assert lz.shape == (n, n)
 
     # Check Hermiticity
-    assert np.allclose(Lx, Lx.conj().T)
-    assert np.allclose(Ly, Ly.conj().T)
-    assert np.allclose(Lz, Lz.conj().T)
+    assert np.allclose(lx, lx.conj().T)
+    assert np.allclose(ly, ly.conj().T)
+    assert np.allclose(lz, lz.conj().T)
 
     # Check angular momentum commutation relations (hbar = 1)
-    assert np.allclose(Lx @ Ly - Ly @ Lx, 1j * Lz)
-    assert np.allclose(Ly @ Lz - Lz @ Ly, 1j * Lx)
-    assert np.allclose(Lz @ Lx - Lx @ Lz, 1j * Ly)
+    assert np.allclose(lx @ ly - ly @ lx, 1j * lz)
+    assert np.allclose(ly @ lz - lz @ ly, 1j * lx)
+    assert np.allclose(lz @ lx - lx @ lz, 1j * ly)
 
     # Check total angular momentum
-    L_squared = Lx @ Lx + Ly @ Ly + Lz @ Lz
+    l_squared = lx @ lx + ly @ ly + lz @ lz
 
-    expected = l * (l + 1) * np.eye(n)
+    expected = l_total * (l_total + 1) * np.eye(n)
 
-    assert np.allclose(L_squared, expected)
+    assert np.allclose(l_squared, expected)
 
 
 def test_invalid_angular_momentum():

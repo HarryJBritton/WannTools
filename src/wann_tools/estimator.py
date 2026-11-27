@@ -33,7 +33,7 @@ class ExecutionPlan:
             return None
 
         return (
-            self.estimated_peak_memory_bytes_per_worker 
+            self.estimated_peak_memory_bytes_per_worker
             <= self.memory_limit_bytes_per_worker
         )
 
@@ -42,9 +42,9 @@ class ResourcePlanner:
     def plan(
         self,
         estimate: ResourceEstimate,
-        execution: ExecutionConfig
+        execution: ExecutionConfig,
         ) -> ExecutionPlan:
-        
+
         if execution.chunk_size < 1:
             raise ValueError("execution.chunk_size must be positive.")
 
@@ -53,7 +53,7 @@ class ResourcePlanner:
 
         if estimate.peak_memory_bytes_per_worker < 0:
             raise ValueError(
-                "peak_memory_bytes_per_worker cannot be negative."
+                "peak_memory_bytes_per_worker cannot be negative.",
             )
 
         backend = execution.backend.lower()
@@ -68,7 +68,7 @@ class ResourcePlanner:
             raise ValueError(f"Unsupported backend: {backend!r}")
 
         total_chunks = math.ceil(
-            estimate.total_work_items / execution.chunk_size
+            estimate.total_work_items / execution.chunk_size,
         )
 
         # Assumes each worker processes one chunk at a time.
@@ -96,7 +96,7 @@ class ResourcePlanner:
         ):
             warnings.append(
                 "Estimated per-worker memory exceeds the configured "
-                "memory limit."
+                "memory limit.",
             )
 
         return ExecutionPlan(
@@ -127,7 +127,7 @@ def estimate(config: AppConfig):
 
     res_estimate = calculation.estimate_resources(
         config,
-        context
+        context,
     )
 
     plan = ResourcePlanner().plan(
@@ -140,11 +140,11 @@ def estimate(config: AppConfig):
     print(f"Active workers: {plan.active_workers}")
     print(
         "Estimated peak memory per worker: "
-        f"{plan.estimated_peak_memory_bytes_per_worker / 1024**3:.2f} GiB"
+        f"{plan.estimated_peak_memory_bytes_per_worker / 1024**3:.2f} GiB",
     )
     print(
         "Estimated peak memory for the job: "
-        f"{plan.estimated_peak_memory_bytes_per_job / 1024**3:.2f} GiB"
+        f"{plan.estimated_peak_memory_bytes_per_job / 1024**3:.2f} GiB",
     )
 
     for warning in plan.warnings:
@@ -152,5 +152,5 @@ def estimate(config: AppConfig):
 
     if plan.fits_memory_limit is False:
         raise MemoryError(
-            "The estimated per-worker memory exceeds the configured limit."
+            "The estimated per-worker memory exceeds the configured limit.",
         )

@@ -111,10 +111,10 @@ def build_sections(raw: dict[str, Any]) -> dict:
 
     except KeyError as exc:
         raise ValueError(
-            f"Missing required configuration field: {exc}"
+            f"Missing required configuration field: {exc}",
         ) from exc
     except TypeError as exc:
         raise ValueError(
-            f"Invalid configuration fields or value types: {exc}"
+            f"Invalid configuration fields or value types: {exc}",
         ) from exc
 

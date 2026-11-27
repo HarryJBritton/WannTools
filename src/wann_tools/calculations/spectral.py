@@ -21,18 +21,18 @@ class SpectralCalculation(Calculation):
 
     def validate(self, config: AppConfig, context) -> None:
         ...
-    
+
     def estimate_resources(
         self,
         config: AppConfig,
-        context: CalculationContext
+        context: CalculationContext,
     ) -> ResourceEstimate:
 
         settings = config.calculation.spectral
 
         if settings is None:
             raise ValueError(
-                'Spectral settings are required for spectral calculation.'
+                'Spectral settings are required for spectral calculation.',
             )
 
         n_kpoints = context.total_kpoints
@@ -179,7 +179,7 @@ class SpectralCalculation(Calculation):
             return 0
 
         result = flat_result.reshape(
-            original_shape + (len(omega),)
+            (*original_shape, len(omega)),
         )
 
         self._write_outputs(config, context, result, omega)
@@ -189,14 +189,13 @@ class SpectralCalculation(Calculation):
 
         if settings.mode == "levels":
             return np.asarray(settings.levels)
-        elif settings.mode =="range":
+        if settings.mode =="range":
             return np.linspace(
                 cast(float, settings.upper),
                 cast(float, settings.lower),
                 cast(int, settings.steps),
             )
-        else: 
-            raise ValueError("Invalid mode for calculation.spectral.omega.mode")
+        raise ValueError("Invalid mode for calculation.spectral.omega.mode")
 
     def _write_outputs(self, config, context, result, omega):
         output_dir = config.output.directory
@@ -312,7 +311,8 @@ def spectral(hk, omega, sproj=None, eta=0.05, lproj=None, nl=1):
         ps = np.eye(2)
     elif sproj not in pauli:
         raise Exception(
-            f'spin projection {sproj} is not a Pauli matrix.\nMust be in {pauli.keys()}'
+            f'spin projection {sproj} is not a Pauli matrix.\n'
+            f'Must be in {pauli.keys()}',
         )
     else:
         ps = pauli[sproj]
@@ -325,7 +325,7 @@ def spectral(hk, omega, sproj=None, eta=0.05, lproj=None, nl=1):
         pl = np.eye(nl)
     elif lproj not in range(nl):
         raise Exception(
-            'layer projection onto layer {lproj} is not valid for {nl} layer system'
+            'layer projection onto layer {lproj} is not valid for {nl} layer system',
         )
     else:
         pl = np.zeros((nl, nl))
@@ -347,10 +347,10 @@ def spectral(hk, omega, sproj=None, eta=0.05, lproj=None, nl=1):
             v[ik].conj(),
             total_proj,
             v[ik],
-            optimize=True
+            optimize=True,
         ))
-        
-    return flat_a.reshape(k_shape+(len(omega),))
+
+    return flat_a.reshape((*k_shape, len(omega)))
 
 
 

@@ -22,7 +22,7 @@ class AppConfig:
     output: OutputConfig = field(default_factory=OutputConfig)
     debug: DebugConfig = field(default_factory=DebugConfig)
 
-    
+
     def __init__(self, filename: str | Path):
 
         # 1. Load YAML
@@ -41,7 +41,7 @@ class AppConfig:
 
         # 4. Validate complete configuration
         self.validate()
-        
+
     def validate(self) -> None:
         self.hamiltonian.validate()
 
@@ -52,7 +52,7 @@ class AppConfig:
         )
 
         self.kspace.validate(
-            finite_enabled=self.hamiltonian.finite.enabled
+            finite_enabled=self.hamiltonian.finite.enabled,
         )
         self.calculation.validate(layers)
         self.execution.validate()

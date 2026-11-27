@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 
-# TODO This doesn't have to be abstract currently as no methods are required. 
+# TODO This doesn't have to be abstract currently as no methods are required.
 class KSpaceProvider(ABC):
 
     @property

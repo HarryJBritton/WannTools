@@ -1,8 +1,8 @@
 import numpy as np
 
-# TODO Do more Space groups (prehaps generalise this)
-# TODO Better latex interpretation for Gamma
-# TODO Implement a method of the towards concept
+# TODO(HarryJBritton): Build out the space group implementation
+# https://github.com/HarryJBritton/WannTools/issues/3
+
 
 Space_Groups = {
 
@@ -12,7 +12,7 @@ Space_Groups = {
         'M': np.array([0.5,0,0]),
         'X': np.array([0.5,0,0]),
         'A': np.array([0.5,0.5,0.5]),
-        'R': np.array([0.5,0,0.5])
+        'R': np.array([0.5,0,0.5]),
     },
 
     '160' : {

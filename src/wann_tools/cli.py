@@ -57,7 +57,7 @@ def main():
             #print(report)
 
         elif args.command == "run":
-            result = run(config)
+            run(config)
             print("Calculation completed successfully.")
 
     except (ValueError, OSError, NotImplementedError) as exc:

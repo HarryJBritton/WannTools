@@ -19,7 +19,7 @@ class KPath(KSpaceProvider):
 
       # inherited properties
       self._bvec = bvec
-      if group in Space_Groups.keys(): # Validate Space group
+      if group in Space_Groups: # Validate Space group
          self._group = Space_Groups[group]
       else:
          raise ValueError(f"Space group {group} not in the database")
@@ -29,13 +29,12 @@ class KPath(KSpaceProvider):
       # Validate Path
       valid_path_flag = True
       for point in path:
-         if point not in self.space_group.keys():
+         if point not in self.space_group:
             valid_path_flag = False
 
-      if valid_path_flag == False:
+      if not valid_path_flag:
          raise Exception(f'Path {path} is not valid for space group {group}')
-      else:
-         self.path = path
+      self.path = path
 
       # Build path
       nkps = (len(self.path) - 1) * self.nps + 1
@@ -43,8 +42,19 @@ class KPath(KSpaceProvider):
       kl = np.zeros((nkps), dtype=float)
 
       for path_index in range(len(self.path)-1):
-         k0 = np.einsum('ji, j -> i', bvec,self.space_group[path[path_index]], optimize=True )
-         k1 = np.einsum('ji, j -> i', bvec, self.space_group[path[path_index + 1]], optimize=True  )
+         k0 = np.einsum(
+            'ji, j -> i',
+            bvec,
+            self.space_group[path[path_index]],
+            optimize=True,
+         )
+
+         k1 = np.einsum(
+            'ji, j -> i',
+            bvec,
+            self.space_group[path[path_index + 1]],
+            optimize=True,
+         )
 
          for step in range(self.nps):
             # step along the k path
@@ -82,11 +92,11 @@ class KPath(KSpaceProvider):
    @property
    def bvec(self) -> Any:
       return self._bvec
-   
+
    @property
    def k(self)-> Any:
       return self._k
 
-      
 
-      
+
+

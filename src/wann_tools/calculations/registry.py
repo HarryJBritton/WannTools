@@ -7,7 +7,7 @@ def register_calculation(cls):
 
     if name in CALCULATIONS:
         raise ValueError(
-            f'Calculation already registerd: {name}'
+            f'Calculation already registerd: {name}',
         )
 
     CALCULATIONS[name] = cls
@@ -16,9 +16,9 @@ def register_calculation(cls):
 def get_calculation(name) -> Calculation:
     try:
         return CALCULATIONS[name]()
-    except KeyError:
+    except KeyError as exc:
         available = ", ".join(sorted(CALCULATIONS))
         raise ValueError(
             f"Unknown calculation {name!r}. "
-            f"Available: {available}"
-        )
+            f"Available: {available}",
+        ) from exc

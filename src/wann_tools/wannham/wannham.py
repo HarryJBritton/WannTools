@@ -1,6 +1,5 @@
 import logging
 from pathlib import Path
-from venv import logger
 
 import numpy as np
 
@@ -23,7 +22,7 @@ class WannHam:
             self.directory: Path = directory
         else:
             raise ValueError(
-                "directory path provided is not valid"
+                "directory path provided is not valid",
             )
 
         self.dtype=dtype
@@ -40,10 +39,9 @@ class WannHam:
         abs_path: Path = self.directory /  f"{self.seedname}_hr.dat"
         if not abs_path.exists():
             raise Exception(f'hr file at {abs_path} does not exist')
-        else:
-            logger.debug(f"Starting to load hr file: {abs_path}")
+        logger.debug("Starting to load hr file: %s", abs_path)
 
-        with open(abs_path) as f:
+        with abs_path.open() as f:
             f.readline() # read meta data
             self.nb = int(f.readline())
             self.nr = int(f.readline())
@@ -71,20 +69,19 @@ class WannHam:
         abs_path: Path = self.directory /  f"{self.seedname}.nnkp"
         if not abs_path.exists():
             raise Exception(f'nnkp file at {abs_path} does not exist')
-        else:
-            logger.debug(f"Starting to load nnkp file: {abs_path}")
+        logger.debug("Starting to load nnkp file: %s", abs_path)
 
         lvec = np.zeros((3,3), dtype=float)
-        
-        with open(abs_path) as f:
-    
+
+        with abs_path.open() as f:
+
             while True: # Problematic
-    
+
                 line = f.readline()
-    
+
                 if not line:
                     raise ValueError('No real lattice found')
-    
+
                 if 'begin real_lattice' in line.strip():
                     lvec[0,:] = f.readline().split()
                     lvec[1,:] = f.readline().split()
@@ -97,20 +94,19 @@ class WannHam:
         abs_path: Path = self.directory /  f"{self.seedname}.outcar"
         if not abs_path.exists():
             raise Exception(f'outcar file at {abs_path} does not exist')
-        else:
-            logger.debug(f"Starting to load outcar file: {abs_path}")
-        
+        logger.debug("Starting to load outcar file: %s ", abs_path)
+
         with abs_path.open("r", encoding="utf-8", errors="replace") as f:
 
             for _, line in enumerate(f, start=1):
 
                 if "Fermi energy:" in line:
                     self.fermi_energy = float(line.strip().split(":")[-1])
-                
-                    line = f.readline()
-                
 
-                        
+                    line = f.readline()
+
+
+
 
     def ft(self, k):
         original_shape = k.shape
@@ -118,13 +114,25 @@ class WannHam:
 
         flat_k = k.reshape((flat_length,3))
 
-        phase = np.einsum('ki, rj, ji -> kr', flat_k, self.rvec,  self.lvec, optimize=True)
+        phase = np.einsum(
+            'ki, rj, ji -> kr',
+            flat_k,
+            self.rvec,
+            self.lvec,
+            optimize=True,
+        )
 
         exp = np.exp(-1j * phase)
 
-        flat_hk = np.einsum('rab, kr, r -> kab', self.hr, exp, 1 / self.ndeg, optimize=True)
+        flat_hk = np.einsum(
+            'rab, kr, r -> kab',
+            self.hr,
+            exp,
+            1 / self.ndeg,
+            optimize=True,
+        )
 
-        return flat_hk.reshape(original_shape[:-1] + (self.nb, self.nb,))
+        return flat_hk.reshape((*original_shape[:-1], self.nb, self.nb))
 
     def to_finite(self, layers = 5, axes = 2):
 
@@ -132,7 +140,10 @@ class WannHam:
 
         u, idx = np.unique(r_plane, axis=0, return_inverse=True)
 
-        new_hr = np.zeros((u.shape[0], self.nb * layers, self.nb * layers), dtype=self.dtype)
+        new_hr = np.zeros(
+            (u.shape[0], self.nb * layers, self.nb * layers),
+            dtype=self.dtype,
+        )
         new_rvec = np.hstack((u, np.zeros((u.shape[0], 1))))
 
         new_ndeg = np.zeros(u.shape[0])
@@ -145,14 +156,14 @@ class WannHam:
             if z < layers and z > -layers:
                 new_hr[hr_idx, :, :] += np.kron(
                     np.eye(layers,k=int(z)),
-                    self.hr[ri, :, :] 
+                    self.hr[ri, :, :],
                 )
-            
+
             if z == 0:
                 new_ndeg[hr_idx] = self.ndeg[ri]
 
-            
-        
+
+
         self.nb = self.nb * layers
         self.nr = new_rvec.shape[0]
         self.rvec = new_rvec

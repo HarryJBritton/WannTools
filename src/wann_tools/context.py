@@ -30,7 +30,7 @@ def build_context(config: AppConfig, ham: Any, kspace: KSpaceProvider):
     hamiltonian_dimension = ham.nb
     # Use the actual dtype if the Hamiltonian exposes it.
     hamiltonian_dtype = ham.dtype
-    
+
 
     return  CalculationContext(
         hamiltonian_dimension=hamiltonian_dimension,

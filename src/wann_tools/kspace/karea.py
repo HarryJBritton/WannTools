@@ -41,26 +41,31 @@ class KArea(KSpaceProvider):
       t1 = np.linspace(-0.5, 0.5, self.nk1)
       t2 = np.linspace(-0.5, 0.5, self.nk2)
 
-      T1, T2 = np.meshgrid(t1,t2,indexing='xy')
-      F = np.ones_like(T1) * level
+      frac_1, frac_2 = np.meshgrid(t1,t2,indexing='xy')
+      frac_fixed = np.ones_like(frac_1) * level
 
       if fixed_axis == 0:
-         T = np.dstack((F, T1, T2))
+         frac = np.dstack((frac_fixed, frac_1, frac_2))
       elif fixed_axis == 1:
-         T = np.dstack((T1, F, T2))
+         frac = np.dstack((frac_1, frac_fixed, frac_2))
       elif fixed_axis == 2:
-         T = np.dstack((T1, T2, F))
+         frac = np.dstack((frac_1, frac_2, frac_fixed))
       else:
          raise Exception(f"axis {fixed_axis} not valid")
 
 
       if centre is None:
-         k = np.einsum('ji, xyj -> xyi', bvec, T, optimize=True)
+         k = np.einsum('ji, xyj -> xyi', bvec, frac, optimize=True)
       elif centre in self.space_group:
-         k = np.einsum('ji, j -> i', bvec,  Space_Groups['160'][centre], optimize=True) + T * self.width
+         k = np.einsum(
+            'ji, j -> i',
+            bvec,
+            Space_Groups['160'][centre],
+            optimize=True,
+         ) + frac * self.width
       else:
          raise ValueError
-      
+
       self._k = k
 
    @property
@@ -82,10 +87,10 @@ class KArea(KSpaceProvider):
 
 
 
-      
 
 
 
-      
 
-      
+
+
+

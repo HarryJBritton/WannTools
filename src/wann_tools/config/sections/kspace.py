@@ -15,11 +15,11 @@ class PathConfig:
     def validate(self) -> None:
         if len(self.path) < 2:
             raise ValueError(
-                "kspace.path.path must contain at least two points"
+                "kspace.path.path must contain at least two points",
             )
         if self.nps < 1:
             raise ValueError("nps must be positive")
-        
+
 
 @dataclass
 class SurfaceConfig:
@@ -32,19 +32,19 @@ class SurfaceConfig:
 
     def validate(self) -> None:
         if self.n1 < 1:
-            raise ValueError("surface.n1 must be positive")        
+            raise ValueError("surface.n1 must be positive")
         if self.n2 < 1:
             raise ValueError("surface.n2 must be positive")
         if self.fixed_axis not in (0,1,2):
             raise ValueError("surface.fixed_axis must be in (0, 1, 2)")
-        if self.width is not None and self.width < 0: 
+        if self.width is not None and self.width < 0:
             raise ValueError("surface.width must be positive")
 
 
 @dataclass
 class VolumeConfig:
     nk: list[int] = field(
-        default_factory=lambda: [50, 50, 50]
+        default_factory=lambda: [50, 50, 50],
     )
 
     def validate(self) -> None:
@@ -52,7 +52,7 @@ class VolumeConfig:
             n < 1 for n in self.nk
         ):
             raise ValueError(
-                "volume.nk must contain three positive integers"
+                "volume.nk must contain three positive integers",
             )
 
 
@@ -85,5 +85,5 @@ class KSpaceConfig:
 
         if self.type == "volume" and finite_enabled is True:
             raise ValueError(
-                f'k-space type {self.type} is not allowed with finite_enabled == True'
+                f'k-space type {self.type} is not allowed with finite_enabled == True',
             )

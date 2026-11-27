@@ -14,7 +14,7 @@ class FiniteHamiltonianConfig:
         if self.enabled and (self.layers is None or self.layers < 1):
             raise ValueError(
                 'hamiltonian.finite.layers must be a positive integer  '
-                'when finite.enabled is true'
+                'when finite.enabled is true',
             )
 
 @dataclass
@@ -23,7 +23,7 @@ class HamiltonianConfig:
     directory: Path
     dtype: int = 64
     finite: FiniteHamiltonianConfig = field(
-        default_factory=FiniteHamiltonianConfig
+        default_factory=FiniteHamiltonianConfig,
     )
     fermi_energy: float | None = None
 
@@ -34,6 +34,6 @@ class HamiltonianConfig:
             raise ValueError("hamiltonian.directory is required")
         if self.dtype not in (64,128):
             raise ValueError(
-                f"Invalid complex datatype: {self.dtype}. It must be either 64 or 128."
+                f"Invalid complex datatype: {self.dtype}. It must be either 64 or 128.",
             )
         self.finite.validate()

@@ -18,7 +18,7 @@ class OutputConfig:
     def validate(self) -> None:
 
         if self.format.lower() not in {
-            'pdf', 'png', 'jpg'
+            'pdf', 'png', 'jpg',
         }:
             raise ValueError
 
@@ -27,4 +27,8 @@ class OutputConfig:
 
         for i in range(2):
             if self.fig_size[i] <= 0:
-                raise ValueError(f'output.fig_size must be positive. A non-positive value was found at index {i}.')
+                msg = (
+                    'output.fig_size must be positive.'
+                    f' A non-positive value was found at index {i}.'
+                )
+                raise ValueError(msg)

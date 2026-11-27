@@ -38,14 +38,14 @@ class BandCalculation(Calculation):
     def estimate_resources(
         self,
         config: AppConfig,
-        context: CalculationContext
+        context: CalculationContext,
     )-> ResourceEstimate:
         ...
 
     def run(self,
         config: AppConfig,
         context: CalculationContext,
-        executor: Executor
+        executor: Executor,
     ) -> int:
 
         # settings = cast(BandConfig, config.calculation.band)
@@ -124,7 +124,7 @@ class BandCalculation(Calculation):
 
         if not chunk_results:
             raise RuntimeError("No band chunks were computed")
-    
+
         # Reassemble results in k-point order.
         flat_result = np.concatenate(chunk_results, axis=0)
 
@@ -140,9 +140,9 @@ class BandCalculation(Calculation):
         res_shape = flat_result.shape[-1]
 
         result = flat_result.reshape(
-            original_shape + (context.hamiltonian_dimension, res_shape)
+            (*original_shape, context.hamiltonian_dimension, res_shape),
         )
- 
+
 
         self._write_outputs(config, context, result)
         return 0
@@ -181,9 +181,9 @@ class BandCalculation(Calculation):
 
 
         # TODO allow for solid colour
-        # Colour set up 
+        # Colour set up
         if plot_settings.clim is not None:
-             vmin, vmax = plot_settings.clim 
+             vmin, vmax = plot_settings.clim
         else:
              vmin, vmax = (None, None)
         norms = {
@@ -194,7 +194,7 @@ class BandCalculation(Calculation):
         }
         norm = norms[plot_settings.scale]()
         cmap = plt.get_cmap(plot_settings.colour, 256*64)
-        
+
         # Main variables
         energy = result[..., 0]
         s_x = result[..., 1]
@@ -206,20 +206,19 @@ class BandCalculation(Calculation):
 
         if plot_settings.colour_by is None:
             raise NotImplementedError('Plot without arrows is not implemented yet.')
+        if plot_settings.colour_by == 's':
+            plot_x = s_x
+            plot_y = s_y
+        elif plot_settings.colour_by == 'l':
+            plot_x = l_x
+            plot_y = l_y
+        elif plot_settings.colour_by == 'j':
+            plot_x = l_x + 0.5 * s_x
+            plot_y = l_y + 0.5 * s_y
         else:
-            if plot_settings.colour_by == 's':
-                plot_x = s_x
-                plot_y = s_y
-            elif plot_settings.colour_by == 'l':
-                plot_x = l_x
-                plot_y = l_y
-            elif plot_settings.colour_by == 'j':
-                plot_x = l_x + 0.5 * s_x
-                plot_y = l_y + 0.5 * s_y
-            else:
-                raise ValueError(
-                    f'Invalid colour_by variable {plot_settings.colour_by}'
-                )
+            raise ValueError(
+                f'Invalid colour_by variable {plot_settings.colour_by}',
+            )
 
 
 
@@ -247,7 +246,7 @@ class BandCalculation(Calculation):
                 fill=False,
                 edgecolor='black',
                 linewidth=band_lw,
-                zorder=10
+                zorder=10,
             )
             ax.add_patch(hexagon)
         else:
@@ -262,7 +261,7 @@ class BandCalculation(Calculation):
                     energy[..., ri],
                     levels=[level],
                     colors='black',
-                    lw = band_lw / 4
+                    lw = band_lw / 4,
                 )
 
                 if hexagon is not None:
@@ -271,12 +270,12 @@ class BandCalculation(Calculation):
                 interp_u = LinearNDInterpolator(
                     grid_points,
                     plot_x[...,ri].ravel(),
-                    fill_value=np.nan
+                    fill_value=np.nan,
                 )
                 interp_v  = LinearNDInterpolator(
                     grid_points,
                     plot_y[...,ri].ravel(),
-                    fill_value=np.nan
+                    fill_value=np.nan,
                 )
 
                 proj_in_plane = np.sqrt(plot_x[...,ri]**2 + plot_y[...,ri]**2)
@@ -284,7 +283,7 @@ class BandCalculation(Calculation):
                 interp_z = LinearNDInterpolator(
                     grid_points,
                     proj_in_plane.ravel(),
-                    fill_value=np.nan
+                    fill_value=np.nan,
                 )
 
                 for segments in cs.allsegs:
@@ -313,7 +312,7 @@ class BandCalculation(Calculation):
 
                             else:
                                 raise ValueError(
-                                    f"Unknown projection: {plot_settings.project_dir}"
+                                    f"Unknown projection: {plot_settings.project_dir}",
                                 )
 
                             # Normalize projection axis
@@ -329,8 +328,9 @@ class BandCalculation(Calculation):
                         valid = np.isfinite(uc) & np.isfinite(vc)
 
                         logger.debug(
-                            f"Contour points: {len(points)}, "
-                            f"valid interpolations: {valid.sum()}"
+                            "Contour points: %s, valid interpolations: %s",
+                            len(points),
+                            valid.sum(),
                         )
 
 
@@ -345,13 +345,13 @@ class BandCalculation(Calculation):
                             scale=plot_settings.arrow_scale,
                             cmap=cmap,
                             norm=norm,
-                            width=0.008
+                            width=0.008,
                         )
 
                         if hexagon is not None:
                             q.set_clip_path(hexagon)
 
-                if plot_settings.show_title:    
+                if plot_settings.show_title:
                     unit = " meV" if level != 0 else ""
                     ax.set_title(f"$E-E_F = {int(1000 * level):3d}{unit}$")
 
@@ -365,14 +365,14 @@ class BandCalculation(Calculation):
                 'ji, j -> i',
                 kspace.bvec,
                 value,
-                optimize=True
+                optimize=True,
             )
 
             ax.scatter(
                 point[0] - cx,
                 point[1] - cy,
                 color='black',
-                marker='o'
+                marker='o',
             )
             ax.annotate(
                 key if key != 'G' else r'$\Gamma$',
@@ -415,7 +415,7 @@ class BandCalculation(Calculation):
             which='minor',
             width=ax_lw,
             length=1*scale,
-        )       
+        )
 
         # Axis lw
         for spine in ax.spines.values():
@@ -432,12 +432,12 @@ class BandCalculation(Calculation):
                 left=False,
                 right=False,
                 labelbottom=False,
-                labelleft=False
+                labelleft=False,
             )
 
             ax.set_ylabel('')
             ax.set_xlabel('')
-            
+
         else:
             ax.set_axis_on()
 
@@ -460,7 +460,7 @@ class BandCalculation(Calculation):
                 cmap=cmap,
                 norm=norm,
             )
-        
+
     @staticmethod
     def _plot_path(config: AppConfig, kspace, result):
         logging.getLogger("matplotlib").setLevel(logging.WARNING)
@@ -476,7 +476,7 @@ class BandCalculation(Calculation):
         plt.rcParams['font.family'] = output_settings.font
         plt.rcParams.update({'font.size': output_settings.font_size * scale})
         figsize = tuple(scale * x for x in output_settings.fig_size)
-        fig, ax = plt.subplots(figsize=figsize) 
+        fig, ax = plt.subplots(figsize=figsize)
 
         # Colour set up
         if plot_settings.colour is None:
@@ -493,24 +493,24 @@ class BandCalculation(Calculation):
             colour = None
             norm = mpl.colors.Normalize(vmin=-1, vmax=1) # type: ignore
             cmap = plt.get_cmap(plot_settings.colour, 256*64)
-        
-        
+
+
         ax_lw = 0.5 * scale
         band_lw = 0.6 * scale
-    
+
         k = kspace.time
         energy = result[..., 0]
         lc = None
 
         # TODO Figure out where to put this (result summary)
-        
+
         valance_max = np.max(np.where(
             energy >= 0,
             -1e5 * np.ones_like(energy),
-            energy
+            energy,
         ))
 
-        logger.debug(f"Maximum valance energy: {valance_max} eV")
+        logger.debug("Maximum valance energy: %s eV", valance_max)
 
 
 
@@ -523,7 +523,7 @@ class BandCalculation(Calculation):
                     lw= band_lw,
                 )
             else:
-                
+
                 if proj_dir == 'x':
                     proj = result[...,ri, 1]
                 elif proj_dir == 'y':
@@ -533,13 +533,13 @@ class BandCalculation(Calculation):
                 else:
                     raise ValueError(
                         f"calcualtion.band.spin_projection = '{proj_dir}'"
-                        " is not supported for path KStructure."
+                        " is not supported for path KStructure.",
                     )
 
                 # Generate plot points for variable colouring
                 points = np.array([k, energy[...,ri]]).T.reshape(-1,1,2)
                 segments = [segment for segment in np.stack(
-                    [points[:-1], points[1:]], axis=1
+                    [points[:-1], points[1:]], axis=1,
                 )]
 
                 lc = LineCollection(
@@ -556,7 +556,7 @@ class BandCalculation(Calculation):
         # Colour bar
         if proj_dir != '0' and lc is not None:
 
-            pos = ax.get_position() 
+            pos = ax.get_position()
 
             cax = fig.add_axes([
                 pos.x1 + 0.03,
@@ -577,7 +577,7 @@ class BandCalculation(Calculation):
             cbar.set_ticks([-1,0,1])
 
             cbar.set_label(
-                fr'‹$s_{proj_dir if proj_dir is not None else ''}$›',
+                fr'$\braket {{s_{proj_dir if proj_dir is not None else ''}}}$',
                 rotation=0,
                 labelpad=10,
                 fontsize=7*scale,
@@ -589,7 +589,7 @@ class BandCalculation(Calculation):
                 length=3*scale,
                 labelsize=5*scale,
             )
-            
+
         ax.set_ylabel(r'$E - E_F$ (eV)')
         ax.set_xlim((0,1))
         ax.set_ylim((
@@ -644,7 +644,7 @@ class BandCalculation(Calculation):
 def export_colourbar(
     output_settings: OutputConfig,
     cmap: Colormap,
-    norm: Norm
+    norm: Norm,
 ):
 
     fig, ax = plt.subplots(figsize=(1.5,4))
@@ -657,13 +657,13 @@ def export_colourbar(
     cbar.ax.set_yscale('linear')
     fig.savefig(output_settings.directory / ( 'colourbar.'+ output_settings.format),
                 bbox_inches="tight",
-                dpi=100,)
+                dpi=100)
     plt.close(fig)
 
 
 
-        
-    
+
+
 def band(hk, ef: float = 0):
 
     nb = hk.shape[-1]
